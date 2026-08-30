@@ -26,7 +26,7 @@ class KicksHubApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           primary: AppColors.primary,
-          secondary: AppColors.accent,
+          secondary: AppColors.muted,
         ),
         navigationBarTheme: const NavigationBarThemeData(
           backgroundColor: AppColors.surface,

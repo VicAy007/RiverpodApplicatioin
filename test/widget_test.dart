@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/main.dart';
+import 'package:kickshub/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('KicksHub app launches and shows the catalog shell', (WidgetTester tester) async {
+    // Build the real app inside a ProviderScope, exactly as in main.dart.
+    await tester.pumpWidget(const ProviderScope(child: KicksHubApp()));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // First frame: the product list is still loading (FutureProvider),
+    // so we should see a loading indicator, not an empty screen.
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Bottom navigation with the 4 required screens must be present.
+    expect(find.text('Catalogue'), findsOneWidget);
+    expect(find.text('Favoris'), findsOneWidget);
+    expect(find.text('Panier'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Let the mocked async product fetch (900ms delay) complete.
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    // Once loaded, at least one product card should be rendered.
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Air Pulse 90'), findsOneWidget);
+  });
+
+  testWidgets('Navigating to the Cart tab shows the empty cart message', (WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: KicksHubApp()));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    await tester.tap(find.text('Panier'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Votre panier est vide.'), findsOneWidget);
   });
 }
